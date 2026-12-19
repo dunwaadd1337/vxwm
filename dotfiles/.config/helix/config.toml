@@ -1,0 +1,33 @@
+theme = "solyn"
+
+[editor]
+auto-format = false
+scroll-lines = 6
+inline-diagnostics.cursor-line = "disable"
+end-of-line-diagnostics = "disable"
+
+[editor.lsp]
+enable = false
+
+[editor.cursor-shape]
+normal = "block"
+insert = "underline"
+select = "bar"
+
+[keys.normal]
+f = ["goto_line_start", "kill_to_line_end"]
+C-c = ["select_all", "yank_to_clipboard"]
+
+[keys.select]
+d = "delete_selection"
+C-c = ["yank_to_clipboard"]
+
+[keys.normal.space]
+v = ":clipboard-paste-replace"
+"/" = "toggle_comments"
+c = "yank_to_clipboard"
+
+[keys.select.space]
+v = ":clipboard-paste-replace"
+"/" = "toggle_comments"
+c = "yank_to_clipboard"

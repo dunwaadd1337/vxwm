@@ -85,7 +85,7 @@ static const char *occupiedtags[] = { "1+", "2+", "3+", "4+", "5+", "6+", "7+", 
 #if AUTOSTART
 static const char *const autostart[] = {
     "picom", /* Композитор: прозрачность + blur */
-    "pgrep -x plank >/dev/null || /home/dynua/.local/bin/plank",
+    "pgrep -x plank >/dev/null || $HOME/.local/bin/plank",
     NULL 
 };
 #endif

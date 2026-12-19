@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "$HOME/.local/lib/picom-overview/picom" --config "$HOME/.config/picom/picom.conf" "$@"

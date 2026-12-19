@@ -26,92 +26,87 @@ isn't hard to use.
 
 ## Восстановление на другом ПК (мой форк)
 
-Этот репозиторий — бэкап vxwm (исходники + рабочие `config.h` и `modules.h`) и
-скриптов `rafi/`, а не полный бэкап рабочего стола. Чтобы перенести всё на
-другой ПК, кроме клонирования нужны зависимости, раскладка файлов и
-отсутствующие конфиги (см. ниже).
+Репозиторий самодостаточен для запуска vxwm: исходники и рабочие `config.h` /
+`modules.h`, `dotfiles/` (настройки сессии, скрипты, обои, конфиги rofi/picom
+и т.д.) и `restore.sh`. Отдельно лежит только picom-overview:
+<https://github.com/dunwaadd1337/vxwm-overview> — `restore.sh` сам его
+клонирует и ставит.
 
-Репозиторий overview: <https://github.com/dunwaadd1337/vxwm-overview>.
-
-### Что внутри
-
-- исходники vxwm и рабочие `config.h` / `modules.h` (уже с `OVERVIEW 1`,
-  `rafi` в баре, каскадом плавающих окон и остальными правками);
-- `rafi/` — `rafi`, `rofi-apps`, `pinrun`, `rafimenu`, `console.rasi`.
-
-### Сборка и установка vxwm
-
-Нужны `Xlib`, `Xft`, `Xinerama` и `make` (пакеты для Arch/Void/Gentoo — в
-разделе «Build and Requirements» ниже).
+### Быстрый перенос
 
 ```bash
 git clone https://github.com/dunwaadd1337/vxwm.git
 cd vxwm
-make
-sudo make clean install
+./restore.sh
+# без picom-overview:        ./restore.sh --no-overview
+# только разложить dotfiles: ./restore.sh --no-build
+# собрать picom из исходников (не-Arch/старая glibc): ./restore.sh --build-picom
 ```
 
-`config.h` и `modules.h` уже лежат в репозитории, так что соберётся именно
-ваша конфигурация. Бинарь и `rvx` ставятся в `/usr/local` (см. `config.mk`).
+Что делает `restore.sh`:
 
-### Установка rafi
+1. Копирует `dotfiles/` в `$HOME` (существующие отличающиеся файлы сохраняет в
+   `~/.vxwm-restore-backup-<дата-время>/`).
+2. Клонирует `vxwm-overview` в `~/.local/share/vxwm-overview` и запускает его
+   `install.sh` (`--build-picom` → `install.sh --build`).
+3. Собирает vxwm и ставит его через `sudo make clean install` (в `/usr/local`,
+   см. `config.mk`). `config.h` и `modules.h` уже лежат в репозитории.
+4. Предупреждает о недостающих командах.
 
-```bash
-mkdir -p ~/.local/bin ~/.config/rofi/scripts
-install -m755 rafi/rafi rafi/rofi-apps ~/.local/bin/
-install -m755 rafi/pinrun rafi/rafimenu ~/.config/rofi/scripts/
-install -m644 rafi/console.rasi ~/.config/rofi/config.rasi
-install -m644 rafi/console.rasi ~/.local/bin/console.rasi
-```
+После этого перезайдите в X-сессию (`startx` или display manager). Скрипт
+ничего не перезаписывает без бэкапа; `~/.config/picom/picom.conf` из
+`dotfiles/` сохраняется, потому что `vxwm-overview/install.sh` запускается без
+`--restore-config`.
 
-Копия `console.rasi` рядом с `rofi-apps` нужна, потому что `rofi-apps` ищет её
-рядом с собой; `rafi` берёт `~/.config/rofi/config.rasi`.
+### Что внутри
 
-### Overview (picom-overview)
+- `vxwm` (`config.h`, `modules.h`, `modules/overview/` и остальные модули);
+- `dotfiles/` — раскладка копируется в `$HOME`:
+  - `.xinitrc`, `.xprofile`, `.Xresources` — запуск сессии, статус-бар,
+    touchpad/touchegg, обои;
+  - `.config/rofi/` — `config.rasi`, `scripts/pinrun`, `scripts/rafimenu`,
+    `pinned`;
+  - `.config/picom/picom.conf`, `.config/touchpad.conf`,
+    `.config/touchegg/touchegg.conf`;
+  - `.config/kitty/`, `.config/helix/`, `.config/fastfetch/`, `.config/btop/`,
+    `.config/foot/`, `.config/alacritty/`, `.config/cava/`;
+  - `.local/bin/` — `rafi`, `rofi-apps`, `screenshot`, `imgclip`, `plank`,
+    `picom`, `picom-overview`, `touchpad-setup.sh`, `start-touchegg.sh`;
+  - `.local/lib/plank-noglow.so` — `LD_PRELOAD` для обёртки `plank`;
+  - `wallpapper/wallhaven-vp3ry8.png`, `wallpapper/fish_autostart.png`;
+- `restore.sh` — установка всего этого на новом ПК.
 
-```bash
-git clone https://github.com/dunwaadd1337/vxwm-overview.git
-cd vxwm-overview
-./install.sh                  # готовые бинарники из dist/
-./install.sh --build          # пересобрать picom из исходников (meson, ninja)
-./install.sh --restore-config # поставить ~/.config/picom/picom.conf (с бэкапом)
-```
+### Зависимости
 
-- `dist/picom-overview` и `dist/vxwm` — сборка под Linux x86_64
-  (CachyOS/Arch); на другом дистрибутиве или со старой glibc могут не
-  запуститься — тогда используйте `--build` и сборку vxwm из этого репозитория.
-- `install.sh` ставит `dist/vxwm` (снимок старее текущих исходников).
-  Ставьте overview до сборки свежего vxwm либо после `install.sh` переустановите
-  свежий бинарник: `sudo make clean install` в этом репозитории.
-- `Mod+O` работает только при запущенном `picom-overview`; бинды zoom
-  (`vcompmgr`) требуют установленного `vcompmgr`.
-- `install.sh` без `--restore-config` не перезаписывает существующий
-  `~/.config/picom/picom.conf`.
+Сборка vxwm: `Xlib`, `Xft`, `Xinerama`, `make` и компилятор (пакеты для
+Arch/Void/Gentoo — в разделе «Build and Requirements» ниже).
 
-### Что вызывается из config.h и rafi
+Программы, которые вызываются из `config.h`, `rafi` и `.xprofile`:
+`rofi`, `python3`, `kitty`, `brave`, `nautilus`, `slock`, `feh`, `plank`,
+`flameshot`, `import` (ImageMagick), `xinput`, `xset`, `xrdb`, `xsetroot`,
+`touchegg`, `nmcli` (NetworkManager), `wpctl` (WirePlumber/PipeWire), `pactl`
+(PipeWire Pulse/libpulse), `playerctl`, `brightnessctl`, `cal`, `startx`.
+Без них соответствующие хоткеи, бар и меню `rafi` просто ничего не сделают
+(`restore.sh` выведет список недостающих команд).
 
-Помимо пакетов для сборки, на новом ПК должны быть программы:
-`kitty`, `brave`, `nautilus`, `slock`, `rofi`, `python3`, `pactl`
-(`libpulse`/PipeWire Pulse), `brightnessctl`, `playerctl`, `feh`, `plank`,
-`flameshot`, `import` (ImageMagick), `nmcli` (NetworkManager), `wpctl`
-(WirePlumber/PipeWire), `cal`, `xset`, `picom-overview`. Без них
-соответствующие хоткеи, бар и меню `rafi` просто ничего не сделают.
+Для `picom-overview` на не-Arch дистрибутиве или со старой glibc используйте
+`./restore.sh --build-picom` (нужны `meson`, `ninja` и зависимости picom) —
+готовый бинарник в `vxwm-overview/dist/` собран под Linux x86_64
+(CachyOS/Arch).
 
-### Чего в репозитории нет (нужно перенести отдельно)
+### Чего в репозитории нет
 
-- `~/.xinitrc`, `~/.xprofile`, `~/.Xresources` — запуск сессии, статус-бар
-  (`xsetroot`), `PATH`, touchpad/touchegg, обои;
-- скрипты из `~/.local/bin`: `screenshot`, `imgclip`, `flameshot`, `plank`
-  (обёртка с `LD_PRELOAD`), `touchpad-setup.sh`, `start-touchegg.sh`,
-  обёртки `picom` / `picom-overview`, `rofi` (временный shortcut);
-- обои (путь к ним жёстко прописан в `.xprofile`) и `~/.fehbg`;
-- конфиги остальных приложений (kitty, brave, helix, waybar и т.д.);
-- `~/.config/picom/picom.conf` — копия есть в `vxwm-overview/config/`,
-  ставится через `./install.sh --restore-config`.
+- профили браузеров, SSH-ключи, токены и прочие личные данные;
+- AppImage `flameshot` из `~/.local/opt/flameshot` (58 МБ) — используется
+  пакет `flameshot` из PATH (`config.h` вызывает `flameshot gui`);
+- временная обёртка `~/.local/bin/rofi` (shortcut для старого vxwm);
+- SDDM/Noctalia-скрипты (`bg-daemon.sh`, `sddm-*.sh`) и прочие скрипты из
+  `~/.local/bin`, не участвующие в запуске vxwm;
+- системные настройки, шрифты и темы оформления.
 
-В `config.h` жёстко прописан путь `/home/dynua/.local/bin/plank` в
-`autostart`, а также вызовы `rafi` и `screenshot`; на ПК с другим именем
-пользователя путь нужно поправить и пересобрать vxwm.
+`Mod+O` работает только при запущенном `picom-overview`; бинды zoom требуют
+`vcompmgr`. Пути в `dotfiles/` сделаны переносимыми (`$HOME`, `~/...`);
+`config.h` в `autostart` использует `$HOME/.local/bin/plank`.
 
 ## Build and Requirements
 

@@ -1,0 +1,17 @@
+#!/bin/sh
+# Скриншоты в буфер обмена (X11). Режимы: region | full | gui
+case "$1" in
+  full)
+    import -window root png:- | "$HOME/.local/bin/imgclip"
+    ;;
+  region)
+    import png:- | "$HOME/.local/bin/imgclip"
+    ;;
+  gui)
+    exec "$HOME/.local/bin/flameshot" gui
+    ;;
+  *)
+    echo "usage: screenshot region|full|gui" >&2
+    exit 1
+    ;;
+esac
