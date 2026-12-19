@@ -96,14 +96,6 @@ Arch/Void/Gentoo — в разделе «Build and Requirements» ниже).
 
 ### Чего в репозитории нет
 
-- профили браузеров, SSH-ключи, токены и прочие личные данные;
-- AppImage `flameshot` из `~/.local/opt/flameshot` (58 МБ) — используется
-  пакет `flameshot` из PATH (`config.h` вызывает `flameshot gui`);
-- временная обёртка `~/.local/bin/rofi` (shortcut для старого vxwm);
-- SDDM/Noctalia-скрипты (`bg-daemon.sh`, `sddm-*.sh`) и прочие скрипты из
-  `~/.local/bin`, не участвующие в запуске vxwm;
-- системные настройки, шрифты и темы оформления.
-
 `Mod+O` работает только при запущенном `picom-overview`; бинды zoom требуют
 `vcompmgr`. Пути в `dotfiles/` сделаны переносимыми (`$HOME`, `~/...`);
 `config.h` в `autostart` использует `$HOME/.local/bin/plank`.
