@@ -1,0 +1,4 @@
+#!/bin/sh
+# Поиск приложений: rofi script-режим pinrun в консольном стиле.
+dir=$(dirname "$(readlink -f "$0")")
+exec rofi -config "$dir/console.rasi" -show pinrun "$@"

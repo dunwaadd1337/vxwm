@@ -1,0 +1,8 @@
+#!/bin/sh
+# rafi — консольные меню (календарь, звук, wifi, bluetooth, питание) в стиле rofi-apps.
+# rafi [cal|audio|wifi|bt|bat] — открыть раздел сразу.
+dir=$(dirname "$(readlink -f "$0")")
+cfg="$dir/console.rasi"
+[ -f "$cfg" ] || cfg="$HOME/.config/rofi/config.rasi"
+export RAFI_CONFIG="$cfg" RAFI_SECTION="${1:-main}"
+exec rofi -config "$cfg" -show rafimenu

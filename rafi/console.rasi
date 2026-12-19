@@ -1,0 +1,105 @@
+/*
+ * console.rasi — rofi в стиле консольной утилиты.
+ * Чёрный фон, белый моноширинный текст, инверсия на выбранном.
+ */
+
+configuration {
+    show-icons: false;
+    sort: false;
+    sorting-method: "normal";
+    fixed-num-lines: true;
+    matching: "normal";
+    hover-select: true;
+    me-select-entry: "";
+    me-accept-entry: "MousePrimary";
+    kb-accept-entry: "";
+    kb-custom-1: "Return";
+    display-run: "[run] >";
+    display-drun: "[apps] >";
+}
+
+* {
+    background-color: #000000;
+    text-color: #ffffff;
+    border-color: #ffffff;
+    font: "DejaVu Sans Mono 16";
+    spacing: 0px;
+    margin: 0px;
+    padding: 0px;
+    cursor: default;
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 80ch;
+    padding: 0.6ch 1.2ch;
+    border: 0px;
+    background-color: #000000;
+}
+
+mainbox {
+    children: [ inputbar, listview ];
+    background-color: #000000;
+}
+
+inputbar {
+    children: [ prompt, textbox-prompt-colon, entry ];
+    padding: 0px 0px 0.4ch 0px;
+    spacing: 0px;
+}
+
+prompt {
+    expand: false;
+    text-color: #ffffff;
+}
+
+textbox-prompt-colon {
+    expand: false;
+    str: " ";
+    text-color: #ffffff;
+}
+
+entry {
+    expand: true;
+    text-color: #ffffff;
+    placeholder: "поиск...";
+    placeholder-color: #888888;
+    cursor-color: #ffffff;
+}
+
+listview {
+    lines: 16;
+    columns: 1;
+    fixed-height: true;
+    dynamic: false;
+    scrollbar: false;
+    spacing: 0px;
+    padding: 0px;
+    border: 0px;
+}
+
+element {
+    orientation: horizontal;
+    children: [ element-text ];
+    padding: 0.2ch 1ch;
+    cursor: default;
+}
+
+element-text {
+    expand: true;
+    text-color: inherit;
+    background-color: inherit;
+    vertical-align: 0.5;
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: #000000;
+    text-color: #ffffff;
+}
+
+element selected.normal {
+    background-color: #ffffff;
+    text-color: #000000;
+}
