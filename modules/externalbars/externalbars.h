@@ -14,5 +14,7 @@ static void externalbars_end_scan(void);
 static int externalbars_hasstrut(Window w);
 static void externalbars_register(Window w);
 static void externalbars_unregister(Window w);
+static int externalbars_isdock(Window w);
+static void externalbars_register_dock(Window w);
 static void externalbars_apply(Monitor *m);
 static void externalbars_reapply_all(void);

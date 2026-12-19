@@ -55,3 +55,7 @@
 #if ZOOM
 #include "zoom/zoom.h"
 #endif
+
+#if OVERVIEW
+#include "overview/overview.h"
+#endif

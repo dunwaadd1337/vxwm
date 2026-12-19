@@ -336,7 +336,7 @@ drw_text(Drw *drw, int x, int y, unsigned int w, unsigned int h, unsigned int lp
 
 		if (utf8strlen) {
 			if (render) {
-				ty = y + (h - usedfont->h) / 2 + usedfont->xfont->ascent;
+				ty = y + ((int)h - (int)usedfont->h) / 2 + usedfont->xfont->ascent;
 				XftDrawStringUtf8(d, &drw->scheme[invert ? ColBg : ColFg],
 				                  usedfont->xfont, x, ty, (XftChar8 *)utf8str, utf8strlen);
 			}
@@ -382,6 +382,18 @@ drw_text(Drw *drw, int x, int y, unsigned int w, unsigned int h, unsigned int lp
 			fcpattern = FcPatternDuplicate(drw->fonts->pattern);
 			FcPatternAddCharSet(fcpattern, FC_CHARSET, fccharset);
 			FcPatternAddBool(fcpattern, FC_SCALABLE, FcTrue);
+			/* Подставляемые шрифты для символов рисуем крупнее основного текста. */
+			{
+				double sz;
+				if (FcPatternGetDouble(fcpattern, FC_PIXEL_SIZE, 0, &sz) == FcResultMatch) {
+					FcPatternDel(fcpattern, FC_PIXEL_SIZE);
+					FcPatternAddDouble(fcpattern, FC_PIXEL_SIZE, sz * 1.7);
+				}
+				if (FcPatternGetDouble(fcpattern, FC_SIZE, 0, &sz) == FcResultMatch) {
+					FcPatternDel(fcpattern, FC_SIZE);
+					FcPatternAddDouble(fcpattern, FC_SIZE, sz * 1.7);
+				}
+			}
 
 			FcConfigSubstitute(NULL, fcpattern, FcMatchPattern);
 			FcDefaultSubstitute(fcpattern);

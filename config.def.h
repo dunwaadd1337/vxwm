@@ -23,7 +23,9 @@ static MAYBE_CONST char *colors[][3] = {
        [SchemeSel]  = { selfgcolor,  selbgcolor,  selbordercolor  },
 };
 
-#define CENTER_NEW_FLOATING_WINDOWS 1 // so, basically, it does what it says. (make 0 to turn off)
+#define CASCADE_NEW_FLOATING_WINDOWS 1 // Place new floating windows beside the active one: bottom-right by default, opposite to the nearest window
+#define CASCADE_STEP 40 // Gap in pixels between the new window, the active one and screen edges
+#define CENTER_NEW_FLOATING_WINDOWS 0 // so, basically, it does what it says. (make 0 to turn off)
 #define NEW_FLOATING_WINDOWS_APPEAR_UNDER_CURSOR 0 // so, basically, it does what it says. (make 0 to turn off) 
 
 #if GAPS
@@ -60,6 +62,13 @@ static const char *occupiedtags[] = { "1+", "2+", "3+", "4+", "5+", "6+", "7+", 
 
 #if INFINITE_TAGS
 #define MOVE_CANVAS_STEP 120 /* Defines how many pixel will be jumped when using movecanvas function */
+#endif
+
+#if OVERVIEW
+#define OVERVIEW_MAX_ZOOM 0.5 /* Upper bound of the overview zoom-out */
+#define OVERVIEW_MIN_ZOOM 0.1 /* Lower bound for adding more windows to the overview scene */
+#define OVERVIEW_PADDING 32 /* Margin from the work area edges in screen pixels */
+#define OVERVIEW_NEAREST 5 /* Number of windows in the scene, including the focused one */
 #endif
 
 #if INFINITE_TAGS && IT_SHOW_COORDINATES_IN_BAR
@@ -211,6 +220,9 @@ static const Key keys[] = {
  { ALTERNATE_MODKEY,              XK_r,      spawn,          {.v = zoomreset } },
  { MODKEY,                        XK_equal,  spawn,          {.v = zoomin } },
  { MODKEY,                        XK_minus,  spawn,          {.v = zoomout } },
+#endif
+#if OVERVIEW
+ { MODKEY,                        XK_o,      toggleoverview, {0} },
 #endif
 };
 

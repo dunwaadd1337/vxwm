@@ -94,6 +94,40 @@ externalbars_end_scan(void)
     externalbars_reapply_all();
 }
 
+int
+externalbars_isdock(Window w)
+{
+    Atom actual, type = XInternAtom(dpy, "_NET_WM_WINDOW_TYPE", False);
+    Atom dock = XInternAtom(dpy, "_NET_WM_WINDOW_TYPE_DOCK", False);
+    int fmt;
+    unsigned long n, extra;
+    unsigned char *p = NULL;
+    int ret = 0;
+
+    if (XGetWindowProperty(dpy, w, type, 0L, 1L, False, XA_ATOM,
+            &actual, &fmt, &n, &extra, &p) == Success && p) {
+        if (n > 0 && fmt == 32 && *(Atom *)p == dock)
+            ret = 1;
+        XFree(p);
+    }
+    return ret;
+}
+
+void
+externalbars_register_dock(Window w)
+{
+    ExternalBarStrut *sw;
+
+    for (sw = ebarstruts; sw; sw = sw->next)
+        if (sw->win == w)
+            return;
+    /* Docks like Plank set strut=0; track them only to keep them raised above clients */
+    sw = ecalloc(1, sizeof(ExternalBarStrut));
+    sw->win = w;
+    sw->next = ebarstruts;
+    ebarstruts = sw;
+}
+
 void
 externalbars_register(Window w)
 {

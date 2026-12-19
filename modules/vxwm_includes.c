@@ -59,3 +59,7 @@
 #if ZOOM
 #include "zoom/zoom.c"
 #endif
+
+#if OVERVIEW
+#include "overview/overview.c"
+#endif

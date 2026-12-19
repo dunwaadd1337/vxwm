@@ -23,6 +23,7 @@ Even though this sounds complex, it is actually pretty lightweight, and is very 
  */
 #define IT_SHOW_COORDINATES_IN_BAR 1 // Shows your coordinates in the bar, pretty impossible to use infinite tags without this.
 #define ZOOM 1 // Zoom integration, requires vcompmgr installed and running.
+#define OVERVIEW 1 // Zoom-out overview of the nearest windows, requires picom-overview.
 
 
 /* Move/Resize */
@@ -120,5 +121,6 @@ Even though this sounds complex, it is actually pretty lightweight, and is very 
 
 /* Dependency list */
 /* INFINITE_TAGS requires WINDOWMAP, please set WINDOWMAP to 1, if not, it will be automatically enabled.
- * ENHANCED_TOGGLE_FLOATING requires FLOATING_LAYOUT_FLOATS_WINDOWS, please set FLOATING_LAYOUT_FLOATS_WINDOWS to 1, if not, it will be automatically enabled.  */
+ * ENHANCED_TOGGLE_FLOATING requires FLOATING_LAYOUT_FLOATS_WINDOWS, please set FLOATING_LAYOUT_FLOATS_WINDOWS to 1, if not, it will be automatically enabled.
+ * OVERVIEW requires picom-overview installed and running.  */
 
